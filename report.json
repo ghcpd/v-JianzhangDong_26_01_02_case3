@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_issues": 9,
+    "critical": 2,
+    "high": 3,
+    "medium": 3,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [1,17],
+      "original": "users_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True",
+      "updated": "stores salted PBKDF2-HMAC hashes instead of plaintext; validates password length and input",
+      "fix_explanation": "Replaced plaintext password storage with salted PBKDF2-HMAC; added input validation and secure comparison to prevent credential leakage and replay attacks."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [1,11],
+      "original": "posts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"",
+      "updated": "use storage API, return consistent dict on success, raise PermissionError on denial",
+      "fix_explanation": "Avoided global mutable list, added UUID ids for posts, standardized behavior by raising exceptions for permission failures."
+    },
+    {
+      "id": 3,
+      "file": "app/storage.py",
+      "line_numbers": [1,10],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data",
+      "updated": "thread-safe in-memory store with getters and consistent save_post API",
+      "fix_explanation": "Added RLock and `get_posts`/`get_user` helpers; ensured store mutations are safe and discoverable."
+    },
+    {
+      "id": 4,
+      "file": "app/utils.py",
+      "line_numbers": [1,7],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "added encoding, error handling, and descriptive IOErrors",
+      "fix_explanation": "Improved robustness when reading/writing files and surfaced errors with clearer messages."
+    },
+    {
+      "id": 5,
+      "file": "app/main.py",
+      "line_numbers": [1,15],
+      "original": "def main():\n    for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n\n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))",
+      "updated": "introduced `run_demo()` which returns a summary dict (testable), removed blind prints",
+      "fix_explanation": "Made the demo logic testable and deterministic; avoided side-effect-heavy prints."
+    },
+    {
+      "id": 6,
+      "file": "requirements.txt",
+      "line_numbers": [1,3],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "added pytest>=7.0",
+      "fix_explanation": "Added test dependency so CI/tests can run locally."
+    },
+    {
+      "id": 7,
+      "file": "(new) tests/",
+      "line_numbers": [],
+      "original": "(no tests)",
+      "updated": "comprehensive pytest suite added for user, post, storage, utils, main",
+      "fix_explanation": "Covers previously untested functionality and verifies that technical debt fixes work."
+    },
+    {
+      "id": 8,
+      "file": "(new) auto_test.py / scripts",
+      "line_numbers": [],
+      "original": "(no automation)",
+      "updated": "auto_test.py, run_test.sh, run_test.bat, setup.sh, Dockerfile added",
+      "fix_explanation": "Provides reproducible environment setup and cross-platform automated testing."
+    },
+    {
+      "id": 9,
+      "file": "README.md",
+      "line_numbers": [],
+      "original": "(missing)",
+      "updated": "added README with setup and test instructions",
+      "fix_explanation": "Documents how to reproduce the environment and run tests."
+    }
+  ]
+}
