@@ -1,0 +1,19 @@
+[2026-01-02 15:59:42] ============================================================
+[2026-01-02 15:59:42] Starting test execution - Environment: Windows
+[2026-01-02 15:59:42] ============================================================
+[2026-01-02 15:59:42] Detected Windows environment
+[2026-01-02 15:59:42] Running: run_test.bat
+[2026-01-02 15:59:54] STDOUT: Running tests on Windows...
+[2026-01-02 15:59:54] STDOUT: ================================
+[2026-01-02 15:59:54] STDOUT: Creating virtual environment...
+[2026-01-02 15:59:54] STDOUT: Activating virtual environment...
+[2026-01-02 15:59:54] STDOUT: Verifying application setup...
+[2026-01-02 15:59:54] STDOUT: Post created
+[2026-01-02 15:59:54] STDOUT: [{'title': 'Hello World', 'content': 'This is the first post'}]
+[2026-01-02 15:59:54] STDOUT: Running Python syntax checks...
+[2026-01-02 15:59:54] STDOUT: ================================
+[2026-01-02 15:59:54] STDOUT: All tests passed successfully!
+[2026-01-02 15:59:54] Test script exit code: 0
+[2026-01-02 15:59:54] ============================================================
+[2026-01-02 15:59:54] TEST PASSED
+[2026-01-02 15:59:54] ============================================================

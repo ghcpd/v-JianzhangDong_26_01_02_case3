@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_issues": 9,
+    "critical": 2,
+    "high": 3,
+    "medium": 3,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/main.py",
+      "line_numbers": [2, 3],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from app.user import register_user, login_user\nfrom app.post import create_post, list_posts",
+      "fix_explanation": "Use absolute imports with package name for better module resolution and to avoid circular import issues."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [1],
+      "original": "posts = []",
+      "updated": "class PostManager:\n    def __init__(self):\n        self.posts = []",
+      "fix_explanation": "Avoid global mutable state. Encapsulate posts in a class for better state management and testability."
+    },
+    {
+      "id": 3,
+      "file": "app/post.py",
+      "line_numbers": [3, 4, 5, 6, 7, 8],
+      "original": "def create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "post_manager = PostManager()\n\ndef create_post(title: str, content: str, user_role: str) -> str:\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    post_manager.posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts() -> list:\n    return post_manager.posts",
+      "fix_explanation": "Add type hints and use PostManager instance instead of global list. Type hints improve code clarity and enable static type checking."
+    },
+    {
+      "id": 4,
+      "file": "app/user.py",
+      "line_numbers": [1, 2],
+      "original": "from typing import Dict\n\nusers_db: Dict[str, str] = {}  # username -> password",
+      "updated": "from typing import Dict\nimport hashlib\n\nusers_db: Dict[str, str] = {}  # username -> hashed_password",
+      "fix_explanation": "Import hashlib for password hashing. CRITICAL: Passwords must never be stored in plaintext."
+    },
+    {
+      "id": 5,
+      "file": "app/user.py",
+      "line_numbers": [5, 6, 7],
+      "original": "def register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True",
+      "updated": "def register_user(username: str, password: str) -> bool:\n    if username in users_db:\n        return False\n    hashed_password = hashlib.sha256(password.encode()).hexdigest()\n    users_db[username] = hashed_password\n    return True",
+      "fix_explanation": "Hash passwords using SHA-256 before storing. This is a critical security fix to prevent password exposure."
+    },
+    {
+      "id": 6,
+      "file": "app/user.py",
+      "line_numbers": [10, 11, 12, 13, 14],
+      "original": "def login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "def login_user(username: str, password: str) -> bool:\n    if username not in users_db:\n        return False\n    hashed_password = hashlib.sha256(password.encode()).hexdigest()\n    if users_db[username] != hashed_password:\n        return False\n    return True",
+      "fix_explanation": "Hash the provided password before comparing with stored hash. This matches the password hashing strategy from registration."
+    },
+    {
+      "id": 7,
+      "file": "app/utils.py",
+      "line_numbers": [1, 2, 3, 4, 5, 6],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "from typing import Optional\n\ndef read_file(path: str) -> Optional[str]:\n    try:\n        with open(path, \"r\") as f:\n            return f.read()\n    except FileNotFoundError:\n        print(f\"Error: File {path} not found\")\n        return None\n    except IOError as e:\n        print(f\"Error reading file {path}: {e}\")\n        return None\n\ndef write_file(path: str, content: str) -> bool:\n    try:\n        with open(path, \"w\") as f:\n            f.write(content)\n        return True\n    except IOError as e:\n        print(f\"Error writing to file {path}: {e}\")\n        return False",
+      "fix_explanation": "Add error handling for file operations and type hints. Prevents crashes from missing files and provides proper error feedback."
+    },
+    {
+      "id": 8,
+      "file": "app/storage.py",
+      "line_numbers": [1, 2, 3, 4],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}",
+      "updated": "from typing import Dict, List, Any\n\ndata_store: Dict[str, Any] = {\n    \"users\": {},\n    \"posts\": []\n}",
+      "fix_explanation": "Add type hints to indicate the structure of data_store for better code clarity and IDE support."
+    },
+    {
+      "id": 9,
+      "file": "app/storage.py",
+      "line_numbers": [6, 7, 8, 9, 10],
+      "original": "def save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "def save_user(user_id: str, user_data: Dict[str, Any]) -> None:\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id: str, post_data: Dict[str, Any]) -> None:\n    data_store[\"posts\"].append({post_id: post_data})",
+      "fix_explanation": "Add type hints to function parameters and return types for better code documentation and type safety."
+    }
+  ]
+}
