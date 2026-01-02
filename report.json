@@ -1,0 +1,111 @@
+{
+  "summary": {
+    "total_issues": 10,
+    "critical": 3,
+    "high": 4,
+    "medium": 2,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [1,2,4,5,7,8,9],
+      "original": "from typing import Dict\n\nusers_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "from typing import Dict, TypedDict, Optional\nimport hashlib\nimport secrets\n\nclass _StoredCreds(TypedDict):\n    salt: str\n    hash: str\n\nusers_db: Dict[str, _StoredCreds] = {}\n\ndef _hash_password(password: str, salt: Optional[str] = None) -> _StoredCreds:\n    if salt is None:\n        salt = secrets.token_hex(16)\n    dk = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt.encode('utf-8'), 100000)
+    return {"salt": salt, "hash": dk.hex()}\n\ndef register_user(username: str, password: str) -> bool:\n    """Register a user with a salted PBKDF2-HMAC-SHA256 password."""\n    if not username or not password or len(password) < 8:\n        raise ValueError('username and password required; password must be >=8 chars')\n    if username in users_db:\n        return False\n    users_db[username] = _hash_password(password)
+    return True\n\ndef verify_password(username: str, password: str) -> bool:\n    creds = users_db.get(username)
+    if creds is None:
+        return False
+    return _hash_password(password, salt=creds['salt'])['hash'] == creds['hash']\n\ndef login_user(username: str, password: str) -> bool:\n    return verify_password(username, password)",
+      "fix_explanation": "Store salted password hashes instead of plaintext; add input validation and a verification helper. Prevents storing secrets in memory in plaintext and enforces a minimum password length.",
+      "status": "fixed"
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [1,3,4,5,6],
+      "original": "posts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "from typing import List, Dict\nfrom .storage import save_post, get_all_posts\n\ndef create_post(title: str, content: str, user_role: str) -> Dict[str, str]:\n    \"\"\"Create a post if the user has admin privileges.\"\"\"\n    if user_role != 'ADMIN':\n        raise PermissionError('permission denied')\n    post = {"title": title, "content": content}\n    save_post(post)
+    return post\n\ndef list_posts() -> List[Dict[str, str]]:\n    return get_all_posts()",
+      "fix_explanation": "Use centralized storage instead of a module-global list, return structured data, and raise clear exceptions for permission errors. Improves consistency and enables persistence later.",
+      "status": "fixed"
+    },
+    {
+      "id": 3,
+      "file": "app/storage.py",
+      "line_numbers": [1,3,5,6],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "from typing import Dict, List, Any\nimport threading\n\n_lock = threading.Lock()\n_data_store: Dict[str, Any] = {\n    'users': {},\n    'posts': []\n}\n\ndef save_user(user_id: str, user_data: Dict) -> None:\n    with _lock:\n        _data_store['users'][user_id] = user_data\n\ndef save_post(post: Dict) -> None:\n    with _lock:\n        _data_store['posts'].append(post)\n\ndef get_all_posts() -> List[Dict]:\n    with _lock:\n        return list(_data_store['posts'])",
+      "fix_explanation": "Normalize the storage API, protect it with a lock for basic thread-safety, and make the posts list contain simple post dicts. This removes the inconsistent save_post signature and makes reading deterministic.",
+      "status": "fixed"
+    },
+    {
+      "id": 4,
+      "file": "app/utils.py",
+      "line_numbers": [1,2,4,5,6],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "from typing import Optional\nimport os\n\ndef read_file(path: str, encoding: str = 'utf-8') -> str:\n    if not os.path.exists(path):\n        raise FileNotFoundError(path)\n    with open(path, 'r', encoding=encoding) as f:\n        return f.read()\n\ndef write_file(path: str, content: str, encoding: str = 'utf-8') -> None:\n    dirpath = os.path.dirname(path)
+    if dirpath and not os.path.exists(dirpath):
+        os.makedirs(dirpath, exist_ok=True)
+    with open(path, 'w', encoding=encoding) as f:
+        f.write(content)",
+      "fix_explanation": "Add encoding and basic existence checks, create directories when needed, and raise informative exceptions for missing files. Improves robustness and cross-platform behavior.",
+      "status": "fixed"
+    },
+    {
+      "id": 5,
+      "file": "app/main.py",
+      "line_numbers": [1,2,4,6,7,8,9,10,11],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts\n\ndef main():\n    for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n    \n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())\n\nif __name__ == \"__main__\":\n    main()",
+      "updated": "import logging\nfrom .user import register_user, login_user\nfrom .post import create_post, list_posts\n\nlogger = logging.getLogger(__name__)\nlogging.basicConfig(level=logging.INFO)\n\ndef main() -> None:\n    for i in range(3):\n        username = f'user{i}'\n        try:\n            register_user(username, 'password123')\n            ok = login_user(username, 'password123')\n            logger.info('%s logged in: %s', username, ok)\n        except Exception as exc:\n            logger.exception('user setup failed for %s', username)\n\n    post = create_post('Hello World', 'This is the first post', 'ADMIN')\n    logger.info('Created post: %s', post)\n    logger.info('Posts: %s', list_posts())\n\nif __name__ == '__main__':\n    main()",
+      "fix_explanation": "Use package-relative imports, add logging instead of prints, reduce noisy loop, and handle exceptions. Improves clarity and production suitability.",
+      "status": "fixed"
+    },
+    {
+      "id": 6,
+      "file": "requirements.txt",
+      "line_numbers": [1,2],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "pydantic>=2.0\nrequests>=2.32\npytest>=7.0\n",
+      "fix_explanation": "Add a testing framework to allow automated unit tests validating fixes.",
+      "status": "fixed"
+    },
+    {
+      "id": 7,
+      "file": "(project-wide)",
+      "line_numbers": [],
+      "original": "No unit tests present",
+      "updated": "Add tests/ tests for user, post, storage, utils, and a simple integration test that runs main-like flows",
+      "fix_explanation": "Without tests, regressions are likely. Adding tests ensures the code changes are verifiable.",
+      "status": "fixed"
+    },
+    {
+      "id": 8,
+      "file": "(project-wide)",
+      "line_numbers": [],
+      "original": "No automation to run tests and collect logs",
+      "updated": "Add scripts: run_test.sh, run_test.bat, auto_test.py, logs/test_run.log capturing timestamps and final status",
+      "fix_explanation": "Automation ensures reproducible test runs across platforms and captures logs for CI.",
+      "status": "fixed"
+    },
+    {
+      "id": 9,
+      "file": "app/__init__.py",
+      "line_numbers": [1],
+      "original": "(empty file)",
+      "updated": "# Application package\n__all__ = ['main','user','post','storage','utils']",
+      "fix_explanation": "Make the package explicit and enable cleaner imports and future packaging.",
+      "status": "fixed"
+    },
+    {
+      "id": 10,
+      "file": "(project-wide)",
+      "line_numbers": [],
+      "original": "No README explaining setup and scripts",
+      "updated": "Add README.md describing setup, scripts, how to run auto_test.py, and how to interpret logs",
+      "fix_explanation": "Provide clear onboarding and operational guidance for developers and CI.",
+      "status": "fixed"
+    }
+  ]
+}
