@@ -1,0 +1,17 @@
+Test run started at 2026-01-02 16:47:30
+test_create_post_admin (test_post.TestPost.test_create_post_admin) ... ok
+test_create_post_non_admin (test_post.TestPost.test_create_post_non_admin) ... ok
+test_list_posts_empty (test_post.TestPost.test_list_posts_empty) ... ok
+test_login_invalid_password (test_user.TestUser.test_login_invalid_password) ... ok
+test_login_nonexistent_user (test_user.TestUser.test_login_nonexistent_user) ... ok
+test_login_valid (test_user.TestUser.test_login_valid) ... ok
+test_register_existing_user (test_user.TestUser.test_register_existing_user) ... ok
+test_register_new_user (test_user.TestUser.test_register_new_user) ... ok
+test_read_nonexistent_file (test_utils.TestUtils.test_read_nonexistent_file) ... ok
+test_write_read_file (test_utils.TestUtils.test_write_read_file) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.009s
+
+OK
+TEST PASSED
