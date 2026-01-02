@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "total_issues": 10,
+    "critical": 2,
+    "high": 4,
+    "medium": 3,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [1, 10],
+      "original": "users_db: Dict[str, str] = {}  # username -> password",
+      "updated": "users_db: Dict[str, Dict[str,str]] = {}  # username -> {\"salt\", \"hash\"}",
+      "fix_explanation": "Replaced plaintext password storage with PBKDF2-HMAC hashed passwords and per-user salt to mitigate credential theft risk."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [1, 8],
+      "original": "def create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"",
+      "updated": "def create_post(title: str, content: str, user_role: str) -> Dict: ... (raises PermissionError)",
+      "fix_explanation": "Normalized API to raise exceptions on permission errors and return structured post objects instead of magic strings."
+    },
+    {
+      "id": 3,
+      "file": "app/storage.py",
+      "line_numbers": [1, 20],
+      "original": "data_store = { \"users\": {}, \"posts\": [] }\n\ndef save_user(user_id, user_data): ...",
+      "updated": "Storage class with thread-safety, clear(), get_user(), list_posts(), and a shared `storage` instance.",
+      "fix_explanation": "Centralized storage API to remove duplicated/global mutable state and make behavior testable and thread-safe."
+    },
+    {
+      "id": 4,
+      "file": "app/utils.py",
+      "line_numbers": [1, 10],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()",
+      "updated": "def read_file(path: Union[str, Path], encoding: str = \"utf-8\") -> str: ...",
+      "fix_explanation": "Added encoding, pathlib usage, and parent-directory creation for writes to avoid brittle I/O errors."
+    },
+    {
+      "id": 5,
+      "file": "app/main.py",
+      "line_numbers": [1, 30],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from app.user import register_user, login_user\nfrom app.post import create_post, list_posts, Role",
+      "fix_explanation": "Made imports package-relative and added deterministic behavior and exit codes for easier testing and reuse."
+    },
+    {
+      "id": 6,
+      "file": "requirements.txt",
+      "line_numbers": [1, 3],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "pytest>=7.0",
+      "fix_explanation": "Trimmed requirements to what's used by the project and added the test runner dependency."
+    },
+    {
+      "id": 7,
+      "file": "project root",
+      "line_numbers": [1, 1],
+      "original": "no tests/scripts",
+      "updated": "added comprehensive tests, run_test scripts, auto_test.py, Dockerfile and CI-friendly artifacts",
+      "fix_explanation": "Added automated tests and environment scripts so regressions are caught early and environments are reproducible."
+    },
+    {
+      "id": 8,
+      "file": "app/post.py",
+      "line_numbers": [1, 50],
+      "original": "list_posts() returns internal list",
+      "updated": "list_posts() -> returns a copy via storage.list_posts()",
+      "fix_explanation": "Avoided leaking internal mutable structures which could lead to hard-to-find bugs."
+    },
+    {
+      "id": 9,
+      "file": "app/user.py",
+      "line_numbers": [1, 80],
+      "original": "register_user/login_user have no validation or persistence",
+      "updated": "validation added; users persisted to central storage; clear() provided for tests",
+      "fix_explanation": "Improved input validation and made state observable for testing."
+    },
+    {
+      "id": 10,
+      "file": "project root",
+      "line_numbers": [1, 1],
+      "original": "no automation to run tests across platforms",
+      "updated": "added run_test.sh, run_test.bat, setup.sh, auto_test.py and Dockerfile",
+      "fix_explanation": "Cross-platform test automation reduces friction for contributors and CI."
+    }
+  ]
+}

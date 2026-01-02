@@ -1,0 +1,19 @@
+[2026-01-02 08:04:22] Starting test run: cmd.exe /c run_test.bat
+[2026-01-02 08:04:25] ImportError while loading conftest 'D:\projects\v-JianzhangDong_26_01_02_case3\oswe-mini-m23a1s255\v-JianzhangDong_26_01_02_case3\tests\conftest.py'.
+[2026-01-02 08:04:25] tests\conftest.py:3: in <module>
+[2026-01-02 08:04:25]     from app import storage
+[2026-01-02 08:04:25] E   ModuleNotFoundError: No module named 'app'
+[2026-01-02 08:04:25] TESTS FAILED
+[2026-01-02 08:04:25] TEST FAILED
+[2026-01-02 08:05:53] Starting test run: cmd.exe /c run_test.bat
+[2026-01-02 08:05:54] .......                                                                  [100%]
+[2026-01-02 08:05:54] ============================== warnings summary ===============================
+[2026-01-02 08:05:54] tests/test_main.py::test_main_runs
+[2026-01-02 08:05:54] tests/test_post.py::test_create_post_admin
+[2026-01-02 08:05:54]   D:\projects\v-JianzhangDong_26_01_02_case3\oswe-mini-m23a1s255\v-JianzhangDong_26_01_02_case3\app\post.py:30: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+[2026-01-02 08:05:54]     "created_at": datetime.utcnow().isoformat() + "Z",
+[2026-01-02 08:05:54] 
+[2026-01-02 08:05:54] -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[2026-01-02 08:05:54] 7 passed, 2 warnings in 0.50s
+[2026-01-02 08:05:54] TESTS PASSED
+[2026-01-02 08:05:54] TEST PASSED
