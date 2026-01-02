@@ -1,6 +1,6 @@
 # main.py
-from user import register_user, login_user
-from post import create_post, list_posts
+from .user import register_user, login_user
+from .post import create_post, list_posts
 
 def main():
     for i in range(10):

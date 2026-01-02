@@ -1,0 +1,51 @@
+{
+  "summary": {
+    "total_issues": 5,
+    "critical": 1,
+    "high": 2,
+    "medium": 2,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/main.py",
+      "line_numbers": [2, 3],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from .user import register_user, login_user\nfrom .post import create_post, list_posts",
+      "fix_explanation": "Changed to relative imports for proper package structure"
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [4, 5, 11],
+      "original": "def create_post(title, content, user_role):\n    ...\ndef list_posts():",
+      "updated": "def create_post(title: str, content: str, user_role: str) -> str:\n    ...\ndef list_posts() -> List[Dict[str, Any]]:",
+      "fix_explanation": "Added type hints for better code clarity and type checking"
+    },
+    {
+      "id": 3,
+      "file": "app/user.py",
+      "line_numbers": [1, 6, 9, 12, 15],
+      "original": "from typing import Dict\n\nusers_db: Dict[str, str] = {}\n\ndef register_user(username: str, password: str):\n    ...\n    users_db[username] = password\n    ...\n\ndef login_user(username: str, password: str):\n    ...\n    if users_db[username] != password:",
+      "updated": "import hashlib\nimport json\nimport os\nfrom typing import Dict\n\n...\n\ndef _hash_password(password: str) -> str:\n    return hashlib.sha256(password.encode()).hexdigest()\n\ndef register_user(username: str, password: str) -> bool:\n    ...\n    users_db[username] = _hash_password(password)\n    _save_users(users_db)\n    ...\n\ndef login_user(username: str, password: str) -> bool:\n    ...\n    if users_db[username] != _hash_password(password):",
+      "fix_explanation": "Added password hashing for security and persistence with JSON files"
+    },
+    {
+      "id": 4,
+      "file": "app/post.py",
+      "line_numbers": [1, 3, 8, 12],
+      "original": "posts = []\n\ndef create_post(...):\n    ...\n    posts.append(...)\n    return ...\n\ndef list_posts():\n    return posts",
+      "updated": "import json\nimport os\n...\nposts: List[Dict[str, Any]] = _load_posts()\n\ndef create_post(...):\n    ...\n    posts.append(...)\n    _save_posts(posts)\n    return ...\n\ndef list_posts() -> List[Dict[str, Any]]:\n    return posts",
+      "fix_explanation": "Added persistence for posts using JSON files"
+    },
+    {
+      "id": 5,
+      "file": "app/utils.py",
+      "line_numbers": [1, 2, 5, 6],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "def read_file(path: str) -> str:\n    try:\n        with open(path, \"r\") as f:\n            return f.read()\n    except FileNotFoundError:\n        raise FileNotFoundError(f\"File {path} not found\")\n    except Exception as e:\n        raise Exception(f\"Error reading file {path}: {e}\")\n\ndef write_file(path: str, content: str):\n    try:\n        with open(path, \"w\") as f:\n            f.write(content)\n    except Exception as e:\n        raise Exception(f\"Error writing to file {path}: {e}\")",
+      "fix_explanation": "Added error handling and type hints to file operations"
+    }
+  ]
+}
